@@ -65,13 +65,18 @@ function formatSize(bytes) {
 async function fetchLocalData() {
     try {
         const res = await fetch(`${API_URL}/ip/data`);
+        if (!res.ok) {
+            let detail = '';
+            try { detail = (await res.json()).error || ''; } catch (_) {}
+            throw new Error(detail || `Server returned ${res.status}`);
+        }
         const data = await res.json();
         
         document.getElementById('ip-indicator').textContent = "Connected to Local Hive";
         
         renderLocalItems(data.texts, data.files);
     } catch (error) {
-        console.error("Error fetching local data:", error);
+        console.error("Error fetching local data:", error.message || error);
         document.getElementById('ip-indicator').textContent = "Connection Error";
     }
 }
@@ -378,4 +383,4 @@ fetchLocalData();
 // Poll every 10 seconds for updates
 setInterval(() => {
     if (!document.hidden) fetchLocalData();
-}, 2000);
+}, 10000);
